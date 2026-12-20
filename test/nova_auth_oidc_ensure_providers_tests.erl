@@ -12,17 +12,17 @@
 
 setup() ->
     clear_cache(),
-    meck:new(nova_auth_oidc_sup, [passthrough]),
+    stunt:new(nova_auth_oidc_sup, [passthrough]),
     ok.
 
 cleanup(_) ->
-    meck:unload(nova_auth_oidc_sup),
+    stunt:unload(nova_auth_oidc_sup),
     clear_cache().
 
 ensure_providers_seam_test_() ->
     {setup, fun setup/0, fun cleanup/1, fun() ->
         Self = self(),
-        meck:expect(nova_auth_oidc_sup, start_provider, fun(Name, Issuer, ExtraOpts) ->
+        stunt:expect(nova_auth_oidc_sup, start_provider, fun(Name, Issuer, ExtraOpts) ->
             Self ! {start_provider_called, Name, Issuer, ExtraOpts},
             {ok, self()}
         end),
