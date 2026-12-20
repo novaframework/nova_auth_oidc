@@ -86,12 +86,12 @@ setup() ->
     %% against the REAL oidcc_provider_configuration_worker module - the
     %% bug being fixed was a dependency API mismatch, and non_strict
     %% would let a renamed/removed get_jwks/1 pass silently instead of
-    %% failing the meck:expect below.
-    meck:new(oidcc_provider_configuration_worker, [passthrough]),
+    %% failing the stunt:expect below.
+    stunt:new(oidcc_provider_configuration_worker, [passthrough]),
     ok.
 
 cleanup(_) ->
-    meck:unload(oidcc_provider_configuration_worker).
+    stunt:unload(oidcc_provider_configuration_worker).
 
 validate_token_test_() ->
     {foreach, fun setup/0, fun cleanup/1, [
@@ -185,7 +185,7 @@ signature_valid_but_expired_claims_rejected() ->
 %% ---- signature-test helpers ----
 
 mock_jwks(Jwks) ->
-    meck:expect(oidcc_provider_configuration_worker, get_jwks, fun(_) -> Jwks end).
+    stunt:expect(oidcc_provider_configuration_worker, get_jwks, fun(_) -> Jwks end).
 
 rsa_key() ->
     jose_jwk:generate_key({rsa, 2048}).
