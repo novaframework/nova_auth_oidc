@@ -70,7 +70,7 @@ plugin_info() ->
 resolve_unauthorized(#{on_unauthorized := Action}) ->
     Action;
 resolve_unauthorized(#{auth_mod := AuthMod, provider := Provider}) ->
-    Prefix = nova_auth_oidc:config(AuthMod, auth_path_prefix),
+    #{auth_path_prefix := Prefix} = nova_auth_oidc:config(AuthMod),
     ProviderBin = atom_to_binary(Provider),
     {redirect, <<Prefix/binary, "/", ProviderBin/binary, "/login">>};
 resolve_unauthorized(_) ->

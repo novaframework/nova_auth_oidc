@@ -70,7 +70,18 @@ per-provider override.
     extra_params => #{binary() => binary()}
 }.
 
--export_type([provider_config/0]).
+-type config() :: #{
+    providers := #{atom() => provider_config()},
+    base_url := binary(),
+    auth_path_prefix := binary(),
+    scopes := [binary()],
+    on_success := {redirect, binary()},
+    on_failure := {status, integer()} | {redirect, binary()},
+    claims_mapping := #{binary() => atom()} | {module(), atom()},
+    provider_configuration_opts := oidcc_provider_configuration:opts()
+}.
+
+-export_type([provider_config/0, config/0]).
 
 -callback config() ->
     #{
@@ -85,7 +96,7 @@ per-provider override.
     }.
 
 -doc "Return the merged OIDC configuration for `Mod`, caching in persistent_term.".
--spec config(module()) -> map().
+-spec config(module()) -> config().
 config(Mod) ->
     case persistent_term:get({nova_auth_oidc, Mod}, undefined) of
         undefined ->

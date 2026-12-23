@@ -36,7 +36,7 @@ login(#{bindings := #{provider := ProviderBin}} = Req) ->
             Nonce = generate_random(32),
             PkceVerifier = generate_random(32),
             RedirectUri = nova_auth_oidc:redirect_uri(AuthMod, Provider),
-            GlobalScopes = nova_auth_oidc:config(AuthMod, scopes),
+            #{scopes := GlobalScopes} = nova_auth_oidc:config(AuthMod),
             Scopes = maps:get(scopes, ProviderCfg, GlobalScopes),
 
             ok = nova_session:set(Req, ~"oidc_nonce", Nonce),
@@ -125,7 +125,7 @@ handle_code(Req, AuthMod, Provider, Code) ->
     end.
 
 build_actor(AuthMod, Provider, Userinfo) ->
-    Mapping = nova_auth_oidc:config(AuthMod, claims_mapping),
+    #{claims_mapping := Mapping} = nova_auth_oidc:config(AuthMod),
     Base = #{provider => Provider},
     case Mapping of
         M when map_size(M) =:= 0 ->
