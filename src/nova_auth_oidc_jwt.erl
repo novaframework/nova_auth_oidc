@@ -228,7 +228,7 @@ validate_azp(ExpectedAud, Claims) ->
     end.
 
 build_actor(AuthMod, Provider, Claims) ->
-    Mapping = nova_auth_oidc:config(AuthMod, claims_mapping),
+    #{claims_mapping := Mapping} = nova_auth_oidc:config(AuthMod),
     Base = #{provider => Provider},
     case Mapping of
         M when map_size(M) =:= 0 ->
