@@ -29,22 +29,22 @@ compatible with any auth strategy.
 
 -export([pre_request/4, post_request/4, plugin_info/0]).
 
--spec pre_request(map(), term(), map(), term()) -> term().
+-spec pre_request(cowboy_req:req(), term(), map(), term()) ->
+    {ok, cowboy_req:req(), term()} | {stop, nova_plugin:reply(), cowboy_req:req(), term()}.
 pre_request(Req, _Env, Options, State) ->
     case nova_auth_actor:fetch(Req) of
         {ok, Actor} ->
             {ok, Req#{auth_data => Actor}, State};
         {error, not_found} ->
-            OnUnauth = resolve_unauthorized(Options),
-            case OnUnauth of
-                {redirect, Url} ->
-                    {break, {redirect, Url}, Req, State};
-                {status, Code} ->
-                    {break, {status, Code}, Req, State}
+            case resolve_unauthorized(Options) of
+                {redirect, Url} when is_binary(Url) ->
+                    {stop, {reply, 302, [{~"location", Url}], ~""}, Req, State};
+                {status, Code} when is_integer(Code) ->
+                    {stop, {reply, Code, ~""}, Req, State}
             end
     end.
 
--spec post_request(map(), term(), map(), term()) -> term().
+-spec post_request(cowboy_req:req(), term(), map(), term()) -> {ok, cowboy_req:req(), term()}.
 post_request(Req, _Env, _Options, State) ->
     {ok, Req, State}.
 
