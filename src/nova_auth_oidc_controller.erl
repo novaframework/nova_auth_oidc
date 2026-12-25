@@ -25,7 +25,8 @@ authentication, stores a mapped actor in the Nova session via
 Initiate OIDC login by redirecting to the provider's authorization endpoint.
 
 Generates nonce and PKCE verifier, stores them in the session,
-and redirects the user to the provider.
+and redirects the user to the provider. The provider's `extra_params` are
+added to the authorization URL as query parameters.
 """.
 -spec login(map()) -> term().
 login(#{bindings := #{provider := ProviderBin}} = Req) ->
@@ -48,7 +49,8 @@ login(#{bindings := #{provider := ProviderBin}} = Req) ->
                 redirect_uri => RedirectUri,
                 scopes => Scopes,
                 nonce => Nonce,
-                pkce_verifier => PkceVerifier
+                pkce_verifier => PkceVerifier,
+                url_extension => maps:to_list(maps:get(extra_params, ProviderCfg, #{}))
             },
             case oidcc:create_redirect_url(WorkerName, ClientId, ClientSecret, Opts) of
                 {ok, AuthUrl} ->
