@@ -19,7 +19,7 @@ unified actor session.
 
 ```erlang
 %% 1. Define your OIDC config
--module(my_oidc_config).
+%% my_oidc_config.erl
 -behaviour(nova_auth_oidc).
 -export([config/0]).
 
