@@ -34,5 +34,18 @@ default_status_test() ->
         nova_auth_oidc_plugin:pre_request(Req, #{}, #{}, st)
     ).
 
+plugin_info_test() ->
+    ok = load_app(),
+    {ok, Vsn} = application:get_key(nova_auth_oidc, vsn),
+    #{version := Version, url := Url} = nova_auth_oidc_plugin:plugin_info(),
+    ?assertEqual(list_to_binary(Vsn), Version),
+    ?assertEqual(~"https://github.com/novaframework/nova_auth_oidc", Url).
+
+load_app() ->
+    case application:load(nova_auth_oidc) of
+        ok -> ok;
+        {error, {already_loaded, nova_auth_oidc}} -> ok
+    end.
+
 req() ->
     nova_auth_oidc_test_typing:ill_typed(#{headers => #{}}).

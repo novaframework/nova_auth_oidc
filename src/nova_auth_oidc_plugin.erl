@@ -59,13 +59,17 @@ pre_request(Req, _Env, Options, State) ->
 post_request(Req, _Env, _Options, State) ->
     {ok, Req, State}.
 
--doc "Return the plugin metadata Nova shows for this plugin.".
+-doc """
+Return the plugin metadata Nova shows for this plugin. `version` is the
+loaded application's `vsn`, or `<<"unknown">>` when the application is not
+loaded.
+""".
 -spec plugin_info() -> map().
 plugin_info() ->
     #{
         title => ~"Nova Auth OIDC Plugin",
-        version => ~"0.1.0",
-        url => ~"https://github.com/Taure/nova_auth_oidc",
+        version => vsn(),
+        url => ~"https://github.com/novaframework/nova_auth_oidc",
         authors => [~"Nova Team"],
         description => ~"Protects routes by requiring OIDC authentication",
         options => [
@@ -78,6 +82,12 @@ plugin_info() ->
 %%----------------------------------------------------------------------
 %% Internal
 %%----------------------------------------------------------------------
+
+vsn() ->
+    case application:get_key(nova_auth_oidc, vsn) of
+        {ok, Vsn} -> unicode:characters_to_binary(Vsn);
+        undefined -> ~"unknown"
+    end.
 
 resolve_unauthorized(#{on_unauthorized := Action}) ->
     Action;
