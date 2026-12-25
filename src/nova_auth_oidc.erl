@@ -62,6 +62,13 @@ per-provider override.
     ensure_providers/1
 ]).
 
+-doc """
+Settings for one OIDC provider.
+
+`issuer` is the discovery base URL; `client_id` and `client_secret` are the
+registered client credentials. `scopes` overrides the global `scopes` for
+this provider's login.
+""".
 -type provider_config() :: #{
     issuer := binary(),
     client_id := binary(),
@@ -70,6 +77,10 @@ per-provider override.
     extra_params => #{binary() => binary()}
 }.
 
+-doc """
+Merged configuration returned by `config/1`: the map from the `config/0`
+callback with every optional key filled in from the defaults.
+""".
 -type config() :: #{
     providers := #{atom() => provider_config()},
     base_url := binary(),
@@ -83,6 +94,21 @@ per-provider override.
 
 -export_type([provider_config/0, config/0]).
 
+-doc """
+Return this module's OIDC configuration.
+
+Only `providers` is required. Called once by `config/1`, which merges the
+result over these defaults and caches it in persistent_term:
+
+- `base_url`: `<<"http://localhost:8080">>`
+- `auth_path_prefix`: `<<"/auth">>`
+- `scopes`: `[<<"openid">>, <<"profile">>, <<"email">>]`
+- `on_success`: `{redirect, <<"/">>}`
+- `on_failure`: `{status, 401}`
+- `claims_mapping`: `#{}` (actor `id` from `sub`, all claims under `claims`)
+- `provider_configuration_opts`: `#{}`; only `fallback_expiry`,
+  `request_opts` and `quirks` keys are accepted by `ensure_providers/1`.
+""".
 -callback config() ->
     #{
         providers := #{atom() => provider_config()},
