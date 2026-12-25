@@ -15,8 +15,8 @@ config() ->
     #{providers => #{
           authentik => #{
               issuer => ~"https://auth.example.com/application/o/myapp",
-              client_id => os:getenv("AUTHENTIK_CLIENT_ID"),
-              client_secret => os:getenv("AUTHENTIK_CLIENT_SECRET")
+              client_id => list_to_binary(os:getenv("AUTHENTIK_CLIENT_ID")),
+              client_secret => list_to_binary(os:getenv("AUTHENTIK_CLIENT_SECRET"))
           }
       },
       base_url => ~"https://myapp.example.com",
