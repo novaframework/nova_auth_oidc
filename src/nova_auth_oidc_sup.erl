@@ -18,6 +18,13 @@ the provider's discovery document and JWKS.
 %% ExtraOpts is deliberately typed to exclude them rather than reusing
 %% opts/0 wholesale, which would wrongly require callers to pass an
 %% `issuer` they don't have yet.
+-doc """
+Extra options for `oidcc_provider_configuration_worker`, excluding `issuer`
+and `name`, which `start_provider/3` sets itself.
+
+Backoff defaults to `exponential` between 1000 and 30000 ms unless a
+`backoff_*` key is given here.
+""".
 -type extra_worker_opts() :: #{
     provider_configuration_opts => oidcc_provider_configuration:opts(),
     backoff_min => oidcc_backoff:min(),

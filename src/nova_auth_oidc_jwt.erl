@@ -159,6 +159,7 @@ signature_error_class(Reason) when is_atom(Reason) -> Reason;
 %% top of this module.
 signature_error_class(_Other) -> unknown.
 
+-doc false.
 validate_claims(AuthMod, Provider, Claims) ->
     Now = erlang:system_time(second),
     case maps:get(~"exp", Claims, undefined) of

@@ -29,6 +29,16 @@ compatible with any auth strategy.
 
 -export([pre_request/4, post_request/4, plugin_info/0]).
 
+-doc """
+Let the request through when the session holds an actor, setting it as
+`auth_data` on the request.
+
+Otherwise stop the request according to `on_unauthorized`: `{redirect, Url}`
+replies 302 to `Url` and `{status, Code}` replies `Code` with an empty body.
+Without `on_unauthorized`, the plugin redirects to
+`<auth_path_prefix>/<provider>/login` when `auth_mod` and `provider` are
+both set, and replies 401 otherwise.
+""".
 -spec pre_request(cowboy_req:req(), term(), map(), term()) ->
     {ok, cowboy_req:req(), term()} | {stop, nova_plugin:reply(), cowboy_req:req(), term()}.
 pre_request(Req, _Env, Options, State) ->
@@ -44,10 +54,12 @@ pre_request(Req, _Env, Options, State) ->
             end
     end.
 
+-doc "No-op; returns the request unchanged.".
 -spec post_request(cowboy_req:req(), term(), map(), term()) -> {ok, cowboy_req:req(), term()}.
 post_request(Req, _Env, _Options, State) ->
     {ok, Req, State}.
 
+-doc "Return the plugin metadata Nova shows for this plugin.".
 -spec plugin_info() -> map().
 plugin_info() ->
     #{
